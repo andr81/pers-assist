@@ -231,10 +231,18 @@ print(json.dumps(dict(by_project), indent=2, ensure_ascii=False))
 
 **Инструкции для ассистента по здоровью:**
 При работе с вопросами здоровья, питания и медицины:
+
 **Источники данных:**
    - Медицинские записи → Notion (база медкарточек)
    - Рекомендации по нутрициологии (по витаминам, БАДам, питанию) → `docs/dadali-recommendations.md`
    - Принимаемые препараты и витамины → `config/medications.yaml`
+   - Расшифровка аббревиатур → `docs/health/medical-abbreviations.md`
+
+**При чтении медицинских заключений:**
+- **Всегда запрашивай оригинальный документ** для проверки названий препаратов
+- **При неуверенности в названии** (плохой почерк, нечеткое фото) — спроси у пользователя
+- **Проверяй существование препаратов** через веб-поиск если название выглядит необычно
+- **Обращай внимание на последовательность приема** (например: "через 5 минут после X принять Y")
 
 ### 5. Фитнес/спорт
 Тренировки, активность, прогресс, восстановление.
@@ -250,6 +258,7 @@ print(json.dumps(dict(by_project), indent=2, ensure_ascii=False))
 ### Активные
 - **SingularityApp** — задачи, проекты, привычки (singularity-mcp)
 - **Google Calendar** — события, календари, напоминания (google-calendar)
+  - ⚠️ **Использовать `account: "normal"`** при вызовах (аккаунт `personal` сломан)
 - **Notion** — заметки, базы данных, медицинские карточки (notion)
 
 ### Настройка и переаутентификация
@@ -260,7 +269,31 @@ print(json.dumps(dict(by_project), indent=2, ensure_ascii=False))
 Перед выполнением скиллов `weekly-plan`, `daily-review`, `evening-review`:
 1. Проверь доступность MCP серверов (`list_projects`, `list-calendars`)
 2. Если ошибка авторизации — сообщи пользователю ДО начала работы
-3. После переаутентификации Google Calendar требуется перезапуск MCP сервера
+3. При ошибке Google Calendar — проверь `manage-accounts(action: "list")` для диагностики
+4. Если есть рабочий аккаунт — используй его через параметр `account`
+5. После переаутентификации Google Calendar требуется перезапуск MCP сервера
+
+### Известные проблемы MCP
+
+**Notion: создание страниц в базе данных**
+- `mcp__notion__API-post-page` не работает (ошибка с `parent.database_id`)
+- Используй bash workaround: `.claude/skills/add-med-record/scripts/create-notion-page.sh`
+- Пример:
+  ```bash
+  PAGE_ID=$(NOTION_TOKEN="$TOKEN" .claude/skills/add-med-record/scripts/create-notion-page.sh "database_id" "Название")
+  ```
+- После создания используй `API-patch-page` для свойств и `API-patch-block-children` для контента
+
+**Notion: обновление блоков**
+- `mcp__notion__API-update-a-block` может выдавать ошибки валидации
+- Если MCP не работает, используй прямой curl:
+  ```bash
+  curl -X PATCH "https://api.notion.com/v1/blocks/BLOCK_ID" \
+    -H "Authorization: Bearer $NOTION_TOKEN" \
+    -H "Content-Type: application/json" \
+    -H "Notion-Version: 2022-06-28" \
+    -d '{"bulleted_list_item": {"rich_text": [{"type": "text", "text": {"content": "Текст"}}]}}'
+  ```
 
 ## Доступные команды
 
