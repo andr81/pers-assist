@@ -6,7 +6,7 @@
 
 ## Метаданные страницы
 
-- **Название:** `Week DD.MM.YYYY` (например, "Week 22.12.2025")
+- **Название:** `Week-YYYY-MM-DD` (например, "Week-2025-12-22")
 - **Родительская страница:** "Weekly" (найти через API-post-search)
 - **Создание:** API-post-page с parent = {page_id: "Weekly page ID"}
 

@@ -1,10 +1,18 @@
 {
-  "allowedTools": [
-    "mcp__singularity__*"
-  ],
-  "permissions": {
-    "allow": [
-      "Bash(singularity-mcp:*)"
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"[КОНТЕКСТ] Сегодня $(LC_TIME=ru_RU.UTF-8 date '+%Y-%m-%d, %A'). Используй эту дату во всех операциях, где это важно: именование файлов, временные метки, комментарии, документация, календари, задачи.\""
+          }
+        ]
+      }
     ]
+  },
+  "allowedTools": ["mcp__singularity__*"],
+  "permissions": {
+    "allow": ["Bash(singularity-mcp:*)"]
   }
 }

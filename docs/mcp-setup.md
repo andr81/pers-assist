@@ -58,6 +58,23 @@ GOOGLE_OAUTH_CREDENTIALS=auth/google-calendar-key.json npx @cocal/google-calenda
 Проверь интеграцию с Google календарем
 ```
 
+### Диагностика multi-account
+
+Google Calendar MCP поддерживает несколько аккаунтов. Для проверки статуса:
+
+```
+mcp__google-calendar__manage-accounts(action: "list")
+```
+
+**Текущие аккаунты:**
+- `normal` (vitandron@gmail.com) — **рабочий**, использовать его
+- `personal` — invalid_grant, требует переаутентификации
+
+При вызовах API указывай рабочий аккаунт:
+```
+mcp__google-calendar__list-events(account: "normal", calendarId: "primary", ...)
+```
+
 ---
 
 ## Singularity
