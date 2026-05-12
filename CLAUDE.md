@@ -295,6 +295,54 @@ print(json.dumps(dict(by_project), indent=2, ensure_ascii=False))
     -d '{"bulleted_list_item": {"rich_text": [{"type": "text", "text": {"content": "Текст"}}]}}'
   ```
 
+---
+
+## Личный Obsidian vault
+
+Помимо Notion-баз, у пользователя есть **личный Obsidian vault** в iCloud — единая база для жизни вне работы (здоровье, поездки, хобби, рецепты, справочники, wishlists). Этот проект (`pers-assist`) использует vault как основное хранилище личных данных.
+
+**Путь:** `/Users/vita/Library/Mobile Documents/iCloud~md~obsidian/Documents/Obsidian/`
+
+**Структура (top-level):**
+- `Health/` — медицина: профили членов семьи (Андрей, Богдана, Ваня), записи в `<patient>/records/`, справочники в `_reference/` (places, tag-glossary)
+- `Trips/` — поездки: `<YYYY-MM-destination>/` с `overview.md`, `bookings.md`, `checklist.md`, `tickets/`
+- `Hobbies/` — Tea, Coffee, Wine, Alcohol, Cigars, Sailing
+- `Recipes/` — рецепты, evergreen
+- `References/`, `Wishlists/`, `People/`, `Inbox/`, `Work/`, `Archive/`
+
+**Frontmatter-схемы и конвенции** — описаны в `<vault>/CLAUDE.md`. Читай его перед любой работой с vault'ом: там actual типы (`medical-record`, `trip`, `recipe`, `catalog-item`, …), reusable property names, dataview-конвенции, slug-правила.
+
+**Изоляция:** vault — это **личная** база (жизнь, не работа). Engineering-знание уходит в отдельный vault `/Users/vita/Documents/second-brain/` через скилы `/brain-*`. Не путать.
+
+**Разрешение на доступ:** правило «не смотри файлы вне этого проекта» **не распространяется** на личный Obsidian vault и engineering vault `second-brain/` — это легитимные источники/назначения данных для `pers-assist`.
+
+---
+
+## Глобальные `/life-*` скилы
+
+Глобально установлены (в `~/.claude/skills/`) и доступны из этого проекта для наполнения и чтения личного vault'а:
+
+| Скил            | Что делает                                                                                                |
+|-----------------|----------------------------------------------------------------------------------------------------------|
+| `/life-ingest`  | Ingest материала (PDF, изображение, URL, текст) → правильная папка vault'а. Маршрутизирует по типу: медзапись с look-back динамикой → `Health/<patient>/records/`; рецепт → `Recipes/`; бронь (авиабилет, Booking, Airbnb) → `Trips/<active-trip>/bookings.md` или новая поездка; прочее → `Inbox/`. Дедуп по sha256. |
+| `/life-search`  | Поиск по vault'у с фильтрами `type` / `domain` / `status` / `patient` / `tags`. Возвращает ранжированный список с snippet'ами. |
+| `/life-recall`  | Синтезированный брифинг по теме (не список файлов): «здоровье Андрея за год», «куда ездили в 2025», «что я пил». 30–50 строк связного текста с динамикой и выводами. |
+| `/life-organize`| Аудит vault'а: пустой frontmatter, broken wiki-links, дубли по sha256 в `Health/`, поездки `completed` старше 6 мес. По умолчанию только отчёт. |
+
+**Когда использовать:**
+
+- Пользователь даёт файл/ссылку/текст и говорит «добавь в личный», «залей это», «сохрани рецепт», «добавь бронь», «добавь медзапись» → `/life-ingest`.
+- Пользователь спрашивает «найди X в личном», «когда я был у врача», «какие рецепты с курицей» → `/life-search`.
+- Пользователь спрашивает «расскажи про мои поездки», «как у меня со здоровьем», «что я знаю про X» → `/life-recall`.
+- Просьба «почисти личный», «vault audit», «проверь личный» → `/life-organize`.
+
+**Соотношение со старыми скилами проекта:**
+
+- `add-med-obsidian` (проектный) — старый скил, заточенный под папку `08_Медицина/`. **Устарел** относительно текущей структуры (`Health/`). Для медицинских записей предпочитай `/life-ingest` — он сам матчит пациента по `aliases`, считает status показателей, делает look-back динамику.
+- `add-med-record` (проектный, в Notion) — параллельная Notion-база. Не конфликтует с vault'ом.
+
+---
+
 ## Доступные команды
 
 - `/daily-review` — ежедневный обзор задач и планов
@@ -303,9 +351,16 @@ print(json.dumps(dict(by_project), indent=2, ensure_ascii=False))
 
 ## Доступные скилы
 
+**Проектные** (в `.claude/skills/`):
 - `add-med-record` — добавление медицинских записей в Notion (анализы, обследования)
-- `add-med-obsidian` — добавление медицинских записей в Obsidian (анализы, обследования, визиты, процедуры)
+- `add-med-obsidian` — устаревший, см. секцию выше; для новых записей используй `/life-ingest`
 - `weekly-plan` — интерактивное недельное планирование по методологии Дорофеева
+
+**Глобальные `/life-*`** (личный Obsidian vault — см. секцию выше):
+- `/life-ingest` — ingest материала в vault
+- `/life-search` — поиск по vault'у
+- `/life-recall` — синтезированный брифинг по теме
+- `/life-organize` — аудит vault'а
 
 ## Инструменты claude-code агента
 
@@ -327,7 +382,7 @@ print(json.dumps(dict(by_project), indent=2, ensure_ascii=False))
 
 ## Правила работы в проекте и редактирования
 
-- Никогда не смотри файлы и не выполняй команды для папок вне этого проекта
+- Никогда не смотри файлы и не выполняй команды для папок вне этого проекта, **за исключением личного Obsidian vault'а** (`~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Obsidian/`) — он легитимный data store для этого проекта
 - Не делай коммит в репозиторий без подтверждения
 - В начале каждой сессии точно узнавай текущую дату и день недели через API
 - Всегда читай `settings.yaml` в начале работы для получения персональных настроек
