@@ -212,7 +212,6 @@ $RECYCLE.BIN/
 
 # Персональные конфигурационные файлы
 config/settings.yaml
-config/medications.yaml
 
 # Артефакты команд (персональные данные)
 artifacts/
