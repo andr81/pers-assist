@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест по правилам IPSC</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="data" content="data/questions.json">
+<meta name="claude:search" content="Тренажёр экзаменационного теста по правилам практической стрельбы IPSC (пистолет) для подготовки курсантов. Можно пройти пробный экзамен на время, учебный режим с разбором каждого ответа, прорешать вопросы по темам и поработать над ошибками. Работает в браузере на телефоне, планшете и компьютере.">
+<style>
+/* VOICE  спокойный тренажёр, как карточка экзаменатора на стрельбище: по делу, крупно, без украшений
+   IDEA   картонная мишень IPSC и лист протокола: песочный картон, чёрная печать, красная пометка судьи
+   PICTURE сам вопрос — большая карточка, ответы крупными строками на всю ширину пальца
+   COLOUR картон #d8b98a как поле шапки, чернила #1d1a16, красный судейский #c62828, зелёный «зачёт» только для верного
+   TYPE   PT Sans Narrow для заголовков (табличные надписи тиров), PT Sans для текста; LAYOUT одна колонка до 760px */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f1e8,#16130f);--card:light-dark(#fff,#211d18);--ink:light-dark(#1d1a16,#efe7da);
+ --mute:light-dark(#6d6457,#a89d8c);--line:light-dark(#e3d9c8,#3a332a);--kraft:light-dark(#d8b98a,#5a4630);
+ --kraft-ink:light-dark(#2a2016,#f5e6cc);--red:light-dark(#c62828,#ff6b5e);--ok:light-dark(#2e7d32,#7bd389);
+ --ok-bg:light-dark(#e6f4e7,#1d3320);--bad-bg:light-dark(#fde8e6,#3a1d1a);--sel:light-dark(#fff3d6,#3b3020)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.nar{font-family:"PT Sans Narrow","PT Sans",system-ui,sans-serif;line-height:1.1;text-wrap:balance}
+header{background:var(--kraft);color:var(--kraft-ink);padding:18px max(4vw,16px) 16px}
+header .in{max-width:760px;margin:auto;display:flex;align-items:center;gap:14px}
+header h1{font-size:clamp(24px,5vw,34px);margin:0}
+header small{display:block;font-size:14px;opacity:.8}
+main{max-width:760px;margin:auto;padding:18px max(4vw,14px) 60px}
+.btn{font:inherit;font-size:17px;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 18px;min-height:46px;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.red{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.modes{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin:14px 0 22px}
+.mode{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;font:inherit;color:inherit}
+.mode:hover{border-color:var(--ink)}
+.mode b{display:block;font-family:"PT Sans Narrow",sans-serif;font-size:23px;margin-bottom:4px}
+.mode span{color:var(--mute);font-size:15px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;border:0;background:var(--card);color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,26px);box-shadow:0 1px 0 var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;color:var(--mute);font-size:15px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.timer.low{color:var(--red)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.grp{display:inline-block;font-size:13px;background:var(--kraft);color:var(--kraft-ink);border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.q{font-size:clamp(18px,2.6vw,21px)}
+.q p{margin:0 0 .5em}
+.q img,.a img{max-width:100%;height:auto;border-radius:10px;display:block;margin:8px 0}
+.qimg{cursor:zoom-in}
+.hint{color:var(--mute);font-size:15px;margin:6px 0 12px}
+.ans{display:grid;gap:10px;margin-top:6px}
+.a{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:var(--card);text-align:left;font:inherit;color:inherit;width:100%}
+.a p{margin:0}
+.a .mk{flex:none;width:26px;height:26px;border:2px solid var(--mute);border-radius:50%;margin-top:1px;display:grid;place-items:center;font-size:15px;font-weight:700}
+.a.multi .mk{border-radius:7px}
+.a[aria-pressed=true]{border-color:var(--ink);background:var(--sel)}
+.a[aria-pressed=true] .mk{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.a.ok{border-color:var(--ok);background:var(--ok-bg)}
+.a.bad{border-color:var(--red);background:var(--bad-bg)}
+.a.miss{border-style:dashed;border-color:var(--ok)}
+.ord{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card)}
+.ord .t{flex:1}
+.ord .t p{margin:0}
+.ord button{font:inherit;width:44px;height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;flex:none}
+.ord .n{font-weight:700;width:22px;text-align:center;flex:none}
+.mt{display:grid;gap:8px;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.mt p{margin:0}
+select,input.txt,.blank{font:inherit;font-size:17px;border:2px solid var(--mute);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink);min-height:44px}
+select{width:100%}
+select.blank{width:auto;max-width:100%;text-align:left}
+input.txt{width:100%}
+input.blank{width:5.5em;text-align:center;margin:2px 4px;min-height:40px;padding:4px 6px}
+input.blank.ok,input.txt.ok,select.ok{border-color:var(--ok);background:var(--ok-bg)}
+input.blank.bad,input.txt.bad,select.bad{border-color:var(--red);background:var(--bad-bg)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:16px}
+.fb.ok{background:var(--ok-bg);color:var(--ok)}
+.fb.bad{background:var(--bad-bg);color:var(--red)}
+.fb .ca{color:var(--ink);margin-top:6px}
+.fb .ca p{margin:0}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.dots button{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.dots button.done{background:var(--line)}
+.dots button.cur{border-color:var(--ink)}
+.dots button.ok{background:var(--ok-bg);border-color:var(--ok)}
+.dots button.bad{background:var(--bad-bg);border-color:var(--red)}
+.res{text-align:center}
+.res .big{font-family:"PT Sans Narrow",sans-serif;font-size:clamp(56px,14vw,96px);line-height:1;margin:8px 0}
+.res .verdict{font-size:26px;font-weight:700}
+.res .verdict.ok{color:var(--ok)}.res .verdict.bad{color:var(--red)}
+.list{display:grid;gap:8px;margin-top:10px}
+.li{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.li .s{flex:none;font-weight:700}
+.li .s.ok{color:var(--ok)}.li .s.bad{color:var(--red)}
+.topics{display:grid;gap:8px}
+.topic{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;font:inherit;color:inherit;text-align:left}
+.topic em{font-style:normal;color:var(--mute);font-size:15px;white-space:nowrap}
+.note{color:var(--mute);font-size:14px;margin-top:26px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9;padding:10px;cursor:zoom-out}
+.zoom.on{display:flex}
+.zoom img{max-width:100%;max-height:100%}
+.pt{position:relative;display:inline-block;max-width:100%;cursor:crosshair;line-height:0}
+.pt img{max-width:100%;height:auto;border-radius:10px;display:block}
+.pt svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pt .zone{fill:rgba(46,125,50,.28);stroke:#2e7d32;stroke-width:3;vector-effect:non-scaling-stroke}
+.pt .hit{fill:rgba(198,40,40,.25);stroke:#c62828;stroke-width:2;vector-effect:non-scaling-stroke}
+.pt .dot{fill:#c62828}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Sans+Narrow:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><div class="in">
+ <svg width="44" height="52" viewBox="0 0 44 52" aria-hidden="true"><path d="M12 1h20l11 11v22L30 51H14L1 34V12z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 9h14l6 7v14l-8 11h-10L9 30V16z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M18 17h8l3 4v7l-4 5h-6l-4-5v-7z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+ <div><h1 id="ttl">Тест по правилам IPSC</h1><small id="sub">Загружаю вопросы…</small></div>
+</div></header>
+<main id="app"><p>Загружаю вопросы…</p></main>
+<div class="zoom" id="zoom"><img alt=""></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem('ipsc.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('ipsc.'+k,JSON.stringify(v))}catch(e){}}};
+let DB=null, S=null, testId=null;
+const CHEAT=document.querySelector('meta[name=cheatsheet]')?.content;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/[−–]/g,'-').replace(/[\s.,;:!?"«»()]+/g,' ').trim();
+
+const T=()=>DB.tests.find(t=>t.id===testId)||DB.tests[0];
+const qById=id=>T().questions.find(q=>q.id===id);
+const wrongSet=()=>new Set(LS.get('wrong.'+T().id,[]));
+function saveWrong(id,isOk){const w=wrongSet();isOk?w.delete(id):w.add(id);LS.set('wrong.'+T().id,[...w])}
+
+/* ---------- home ---------- */
+function home(){
+ S=null; location.hash='';
+ const t=T(), w=wrongSet(), st=t.settings||{};
+ $('#ttl').textContent=t.title; $('#sub').textContent=t.subtitle||'';
+ const nExam=Math.min(st.count||t.questions.length,t.questions.length);
+ app.innerHTML=`
+ ${DB.tests.length>1?`<div class="row" style="margin-bottom:6px"><span class="seg" role="group" aria-label="Набор вопросов">${DB.tests.map(x=>`<button data-t="${esc(x.id)}" aria-pressed="${x.id===t.id}">${esc(x.short||x.title)}</button>`).join('')}</span></div>`:''}
+ <p style="margin:10px 0 0">В наборе <b>${t.questions.length}</b> вопросов. ${st.passPercent?`Зачёт — от <b>${st.passPercent}%</b> верных.`:''}</p>
+ <div class="modes">
+  <button class="mode" data-m="exam"><b>${t.mode==='exam'?'Экзамен':'Пройти тест'}</b><span>${nExam} вопросов из всех тем${st.time?`, ${Math.round(st.time/60)} минут`:', без ограничения времени'}. Итог и разбор ошибок — в конце.</span></button>
+  <button class="mode" data-m="learn"><b>Учебный режим</b><span>Все вопросы вперемешку. Правильный ответ сразу после каждого.</span></button>
+  <button class="mode" data-m="topics"><b>По темам</b><span>${t.groups.length} тем. Прорешать одну тему от начала до конца.</span></button>
+  <button class="mode" data-m="wrong" ${w.size?'':'disabled style="opacity:.5"'}><b>Работа над ошибками</b><span>${w.size?`${w.size} вопросов, где вы ошиблись.`:'Пока пусто: сюда попадут вопросы с ошибками.'}</span></button>
+  ${CHEAT?`<a class="mode" href="${esc(CHEAT)}" style="text-decoration:none"><b>Шпаргалка по правилам</b><span>Как готовиться: принципы, главное по главам правил, подсчёт по картинке, ловушки.</span></a>`:''}
+ </div>
+ <p class="note">${esc(t.credit||'')}<br>Прогресс и ошибки хранятся только в этом браузере.</p>`;
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{testId=b.dataset.t;home()});
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+  const m=b.dataset.m;
+  if(m==='exam') start('exam',pickExam(t));
+  if(m==='learn') start('learn',shuffle(t.questions.map(q=>q.id)));
+  if(m==='wrong'&&w.size) start('learn',shuffle([...w].filter(qById)),'Работа над ошибками');
+  if(m==='topics') topics();
+ });
+}
+function pickExam(t){
+ const st=t.settings||{}; const n=Math.min(st.count||t.questions.length,t.questions.length);
+ // если у тем заданы квоты (pick), берём из каждой темы сколько указано
+ if(t.groups.some(g=>g.pick)){
+  let ids=[];for(const g of t.groups){const qs=t.questions.filter(q=>q.group===g.id).map(q=>q.id);ids.push(...shuffle(qs).slice(0,g.pick??qs.length))}
+  return shuffle(ids).slice(0,n);
+ }
+ return shuffle(t.questions.map(q=>q.id)).slice(0,n);
+}
+function topics(){
+ const t=T();
+ app.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0;font-size:28px">Темы</h2><button class="btn" id="back">← Назад</button></div>
+ <div class="topics">${t.groups.map(g=>{const n=t.questions.filter(q=>q.group===g.id).length;return n?`<button class="topic" data-g="${esc(g.id)}"><span>${esc(g.name)}</span><em>${n} вопр.</em></button>`:''}).join('')}</div>`;
+ $('#back').onclick=home;
+ app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=t.groups.find(x=>x.id===b.dataset.g);start('learn',t.questions.filter(q=>q.group===g.id).map(q=>q.id),g.name)});
+}
+
+/* ---------- session ---------- */
+function start(mode,ids,label){
+ const t=T();
+ S={mode,ids,label,i:0,ans:{},checked:{},startedAt:Date.now(),limit:mode==='exam'?(t.settings?.time||0):0,
+    order:Object.fromEntries(ids.map(id=>[id,prepOrder(qById(id))]))};
+ location.hash='quiz';
+ render(); tick();
+}
+function prepOrder(q){
+ // порядок показа ответов: перемешиваем, кроме вопросов с фиксированным порядком
+ const idx=(q.answers||[]).map((_,i)=>i);
+ if(q.type==='order') {let s=shuffle(idx);let tries=0;while(s.every((v,i)=>v===i)&&idx.length>1&&tries++<5)s=shuffle(idx);return s}
+ return q.fixedOrder?idx:shuffle(idx);
+}
+let timerH=null;
+function tick(){
+ clearInterval(timerH);
+ if(!S||!S.limit) return;
+ timerH=setInterval(()=>{
+  if(!S){clearInterval(timerH);return}
+  const left=S.limit-Math.floor((Date.now()-S.startedAt)/1000);
+  const el=$('#timer'); if(el){el.textContent=fmt(Math.max(0,left));el.classList.toggle('low',left<120)}
+  if(left<=0){clearInterval(timerH);finish()}
+ },1000);
+}
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+
+function render(){
+ const q=qById(S.ids[S.i]), t=T();
+ const g=t.groups.find(x=>x.id===q.group);
+ const done=S.mode==='learn'&&S.checked[q.id]!==undefined;
+ const left=S.limit?S.limit-Math.floor((Date.now()-S.startedAt)/1000):0;
+ app.innerHTML=`
+ <div class="top"><span>${S.label?esc(S.label)+' · ':''}Вопрос ${S.i+1} из ${S.ids.length}</span>
+  ${S.limit?`<span class="timer" id="timer">${fmt(Math.max(0,left))}</span>`:''}
+  <span class="row" style="gap:6px"><button class="btn" id="end" style="min-height:38px;padding:6px 12px;font-size:15px">Закончить</button><button class="btn" id="quit" style="min-height:38px;padding:6px 12px;font-size:15px">Выйти</button></span></div>
+ <div class="bar"><i style="width:${(S.i+1)/S.ids.length*100}%"></i></div>
+ <div class="card">
+  ${g?`<span class="grp">${esc(g.name)}</span>`:''}
+  <div class="q" id="qtext">${q.html}${(q.images||[]).map(src=>`<img class="qimg" src="${esc(src)}" alt="Иллюстрация к вопросу" loading="lazy">`).join('')}</div>
+  <div class="hint">${hint(q)}</div>
+  <div id="ansbox"></div>
+  <div id="fb"></div>
+ </div>
+ <div class="nav">
+  <button class="btn" id="prev" ${S.i?'':'disabled'}>← Назад</button>
+  ${S.mode==='learn'&&!done?`<button class="btn pri" id="check">Проверить</button>`:''}
+  ${S.i<S.ids.length-1?`<button class="btn ${S.mode==='exam'||done?'pri':''}" id="next">Дальше →</button>`:`<button class="btn pri" id="fin">${S.mode==='exam'?'Сдать тест':'Итоги'}</button>`}
+ </div>
+ <div class="dots">${S.ids.map((id,k)=>{let c='';if(k===S.i)c+=' cur';if(S.mode==='learn'&&S.checked[id]!==undefined)c+=S.checked[id]?' ok':' bad';else if(isAnswered(qById(id)))c+=' done';return `<button class="${c}" data-k="${k}" aria-label="Вопрос ${k+1}">${k+1}</button>`}).join('')}</div>`;
+ drawAnswers(q, done);
+ if(done) showFeedback(q);
+ $('#end').onclick=()=>{
+  const b=$('#end'), left=S.mode==='exam'?S.ids.filter(id=>!isAnswered(qById(id))).length:0;
+  if(left&&!b.dataset.sure){b.dataset.sure=1;b.textContent=`Без ответа ${left}, закончить?`;return}
+  finish()};
+ $('#quit').onclick=()=>{if(S.mode==='exam'&&!$('#quit').dataset.sure){$('#quit').dataset.sure=1;$('#quit').textContent='Точно выйти?';return}clearInterval(timerH);home()};
+ $('#prev').onclick=()=>{S.i--;render()};
+ $('#next')&&($('#next').onclick=()=>{S.i++;render();scrollTo(0,0)});
+ $('#fin')&&($('#fin').onclick=finish);
+ $('#check')&&($('#check').onclick=()=>{collect(q);const ok=grade(q);S.checked[q.id]=ok;saveWrong(q.id,ok);render()});
+ app.querySelectorAll('.dots [data-k]').forEach(b=>b.onclick=()=>{S.i=+b.dataset.k;render()});
+ app.querySelectorAll('.qimg,.q img').forEach(im=>im.onclick=()=>{$('#zoom img').src=im.src;$('#zoom').classList.add('on')});
+}
+$('#zoom').onclick=()=>$('#zoom').classList.remove('on');
+
+function hint(q){
+ return {single:'Выберите один ответ.',multi:'Выберите все верные ответы.',order:'Расставьте в правильном порядке кнопками ↑ ↓.',
+  match:'Сопоставьте каждому пункту слева вариант из списка.',text:'Введите ответ словом.',number:'Введите число.',fill:'Заполните пропуски в тексте.',
+  truefalse:'Отметьте для каждого утверждения: верно или нет.',point:'Нажмите на нужное место на картинке.'}[q.type]||'';
+}
+
+/* ---------- answers UI ---------- */
+function drawAnswers(q,locked){
+ const box=$('#ansbox'), ord=S.order[q.id], a=S.ans[q.id];
+ if(q.type==='single'||q.type==='multi'){
+  box.innerHTML=`<div class="ans">${ord.map(i=>`<button class="a ${q.type}" data-i="${i}" aria-pressed="${q.type==='single'?a===i:(a||[]).includes(i)}" ${locked?'disabled':''}><span class="mk"></span><span>${q.answers[i].html}</span></button>`).join('')}</div>`;
+  box.querySelectorAll('.a').forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.i;
+   if(q.type==='single') S.ans[q.id]=i; else {const s=new Set(S.ans[q.id]||[]);s.has(i)?s.delete(i):s.add(i);S.ans[q.id]=[...s]}
+   drawAnswers(q,false);
+  });
+ } else if(q.type==='truefalse'){
+  const cur=a||{};
+  box.innerHTML=`<div class="ans">${ord.map(i=>`<div class="mt" data-i="${i}"><div>${q.answers[i].html}</div><span class="seg">${[['1','Верно'],['0','Неверно']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(cur[i])===v}" ${locked?'disabled':''}>${l}</button>`).join('')}</span></div>`).join('')}</div>`;
+  box.querySelectorAll('.mt').forEach(m=>m.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.ans[q.id]={...(S.ans[q.id]||{}),[m.dataset.i]:+b.dataset.v};drawAnswers(q,false)}));
+ } else if(q.type==='order'){
+  const cur=a||ord.slice(); S.ans[q.id]=cur;
+  box.innerHTML=`<div class="ans">${cur.map((i,k)=>`<div class="ord"><span class="n">${k+1}</span><div class="t">${q.answers[i].html}</div><button data-k="${k}" data-d="-1" aria-label="Выше" ${locked||!k?'disabled':''}>↑</button><button data-k="${k}" data-d="1" aria-label="Ниже" ${locked||k===cur.length-1?'disabled':''}>↓</button></div>`).join('')}</div>`;
+  box.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+(+b.dataset.d);[cur[k],cur[j]]=[cur[j],cur[k]];S.ans[q.id]=cur.slice();drawAnswers(q,false)});
+ } else if(q.type==='match'){
+  const cur=a||{}; const opts=q.options.map((_,j)=>j);
+  box.innerHTML=`<div class="ans">${ord.map(i=>`<div class="mt"><div>${q.answers[i].html}</div><select data-i="${i}" ${locked?'disabled':''}><option value="">— выберите —</option>${opts.map(j=>`<option value="${j}" ${cur[i]===j?'selected':''}>${esc(q.options[j])}</option>`).join('')}</select></div>`).join('')}</div>`;
+  box.querySelectorAll('select').forEach(s=>s.onchange=()=>{S.ans[q.id]={...(S.ans[q.id]||{}),[s.dataset.i]:s.value===''?undefined:+s.value}});
+ } else if(q.type==='point'){
+  box.innerHTML=`<div class="pt" id="pt"><img src="${esc(q.img)}" alt="Изображение к вопросу"><svg id="ptsvg" preserveAspectRatio="none"></svg></div>`;
+  const im=box.querySelector('img'), svg=$('#ptsvg');
+  const draw=()=>{const W=im.naturalWidth,H=im.naturalHeight;if(!W)return;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+   const p=S.ans[q.id];let h='';
+   if(locked) h+=q.polygons.map(pg=>`<polygon points="${pg.map(v=>v.join(',')).join(' ')}" class="zone"/>`).join('');
+   if(p) h+=`<circle cx="${p.x}" cy="${p.y}" r="${Math.max(W,H)/70}" class="hit"/><circle cx="${p.x}" cy="${p.y}" r="${Math.max(W,H)/200}" class="dot"/>`;
+   svg.innerHTML=h};
+  im.complete?draw():im.onload=draw;
+  if(!locked) $('#pt').onclick=e=>{const r=im.getBoundingClientRect();S.ans[q.id]={x:Math.round((e.clientX-r.left)/r.width*im.naturalWidth),y:Math.round((e.clientY-r.top)/r.height*im.naturalHeight)};draw()};
+ } else if(q.type==='text'||q.type==='number'){
+  box.innerHTML=`<input class="txt" id="txt" ${q.type==='number'?'inputmode="decimal"':''} autocomplete="off" placeholder="Ваш ответ" value="${esc(a||'')}" ${locked?'disabled':''}>`;
+  $('#txt').oninput=e=>S.ans[q.id]=e.target.value;
+ } else if(q.type==='fill'){
+  box.innerHTML='';
+  const ins=$('#qtext').querySelectorAll('.blank'); const cur=a||[];
+  ins.forEach(inp=>{const b=q.blanks[+inp.dataset.i];inp.value=cur[+inp.dataset.i]??'';inp.disabled=locked;
+   if(inp.tagName==='INPUT') inp.inputMode=/^-?\d+$/.test(b||'')&&!String(b).startsWith('-')?'numeric':'text';
+   inp.oninput=inp.onchange=()=>{const c=(S.ans[q.id]||[]).slice();c[+inp.dataset.i]=inp.value;S.ans[q.id]=c}});
+ }
+}
+function collect(q){ /* ответы пишутся сразу в S.ans */ }
+function isAnswered(q){const a=S.ans[q.id];if(a===undefined||a===null)return false;if(Array.isArray(a))return a.some(x=>x!==undefined&&x!=='');if(typeof a==='object')return Object.values(a).some(v=>v!==undefined);return String(a).trim()!==''}
+
+/* ---------- grading ---------- */
+function textOk(val,accept){const v=norm(val);return v!==''&&accept.some(x=>norm(x)===v)}
+function numOk(val,accept){const v=parseFloat(String(val).replace(',','.'));return !isNaN(v)&&accept.some(x=>Math.abs(parseFloat(String(x).replace(',','.'))-v)<1e-9)}
+function blankOk(b,v){if(v===undefined||v===null||String(v).trim()==='')return false;if(typeof b==='object')return +v===b.correct;return b.split(/\r?\n|;|\|/).some(x=>norm(x)===norm(v))}
+const blankText=b=>typeof b==='object'?b.options[b.correct]:b.split(/\r?\n/)[0];
+function inPoly(p,pg){let c=false;for(let i=0,j=pg.length-1;i<pg.length;j=i++){const [xi,yi]=pg[i],[xj,yj]=pg[j];if((yi>p.y)!==(yj>p.y)&&p.x<(xj-xi)*(p.y-yi)/(yj-yi)+xi)c=!c}return c}
+function grade(q){
+ const a=S.ans[q.id];
+ switch(q.type){
+  case 'single': return a!==undefined&&!!q.answers[a]?.correct;
+  case 'multi': {const s=new Set(a||[]);return q.answers.every((x,i)=>!!x.correct===s.has(i))}
+  case 'truefalse': {const c=a||{};return q.answers.every((x,i)=>c[i]===(x.correct?1:0))}
+  case 'order': return !!a&&a.every((i,k)=>q.answers[i].order===k+1);
+  case 'match': {const c=a||{};return q.answers.every((x,i)=>c[i]===x.pair)}
+  case 'point': return !!a&&q.polygons.some(pg=>inPoly(a,pg));
+  case 'text': return textOk(a||'',q.accept);
+  case 'number': return numOk(a||'',q.accept);
+  case 'fill': {const c=a||[];return q.blanks.length>0&&q.blanks.every((b,i)=>blankOk(b,c[i]))}
+ }
+ return false;
+}
+function correctHtml(q){
+ switch(q.type){
+  case 'single': case 'multi': return q.answers.filter(x=>x.correct).map(x=>x.html).join('');
+  case 'truefalse': return q.answers.map(x=>`<p>${x.correct?'Верно':'Неверно'}: ${x.html.replace(/<\/?p>/g,'')}</p>`).join('');
+  case 'order': return q.answers.slice().sort((x,y)=>x.order-y.order).map((x,k)=>`<p>${k+1}. ${x.html.replace(/<\/?p>/g,'')}</p>`).join('');
+  case 'match': return q.answers.map(x=>`<p>${x.html.replace(/<\/?p>/g,'')} → <b>${esc(q.options[x.pair])}</b></p>`).join('');
+  case 'point': return '<p>Верная область обведена зелёным на картинке.</p>';
+  case 'text': case 'number': return `<p>${q.accept.map(esc).join(' / ')}</p>`;
+  case 'fill': return `<p>${q.blanks.map((b,i)=>`${i+1}) <b>${esc(blankText(b))}</b>`).join(', ')}</p>`;
+ }
+ return '';
+}
+function showFeedback(q){
+ const ok=grade(q), box=$('#ansbox'), a=S.ans[q.id];
+ if(q.type==='single'||q.type==='multi'){
+  const chosen=q.type==='single'?[a]:(a||[]);
+  box.querySelectorAll('.a').forEach(b=>{const i=+b.dataset.i,c=!!q.answers[i].correct,ch=chosen.includes(i);if(c&&ch)b.classList.add('ok');else if(ch)b.classList.add('bad');else if(c)b.classList.add('miss')});
+ }
+ if(q.type==='fill') $('#qtext').querySelectorAll('.blank').forEach(inp=>inp.classList.add(blankOk(q.blanks[+inp.dataset.i]??'',inp.value)?'ok':'bad'));
+ if(q.type==='text'||q.type==='number') $('#txt').classList.add(ok?'ok':'bad');
+ if(q.type==='match') box.querySelectorAll('select').forEach(s=>s.classList.add(s.value!==''&&+s.value===q.answers[+s.dataset.i].pair?'ok':'bad'));
+ $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Верно':'Неверно'}</b>${ok&&!['fill','match','order','point'].includes(q.type)?'':`<div class="ca">Правильный ответ:${correctHtml(q)}</div>`}${q.explain?`<div class="ca">${q.explain}</div>`:''}</div>`;
+}
+
+/* ---------- results ---------- */
+function finish(){
+ clearInterval(timerH);
+ if(S.mode==='learn'&&!S.recorded){const done=S.ids.filter(id=>S.checked[id]!==undefined);if(!done.length){home();return}S.allIds=S.ids;S.ids=done}
+ const t=T(), res=S.ids.map(id=>{const q=qById(id);const ok=S.mode==='learn'&&S.checked[id]!==undefined?S.checked[id]:grade(q);return {q,ok}});
+ const first=!S.recorded; S.recorded=true;
+ if(S.mode==='exam'&&first) res.forEach(r=>saveWrong(r.q.id,r.ok));
+ const n=res.filter(r=>r.ok).length, pct=Math.round(n/res.length*100), pass=t.settings?.passPercent;
+ if(first) S.spent=Math.floor((Date.now()-S.startedAt)/1000); const spent=S.spent;
+ const hist=LS.get('hist.'+t.id,[]); if(S.mode==='exam'&&first){hist.unshift({d:new Date().toLocaleDateString('ru-RU'),n,of:res.length,pct});LS.set('hist.'+t.id,hist.slice(0,10))}
+ const sess=S; S={...S,review:true};
+ app.innerHTML=`<div class="card res">
+  <div class="nar" style="color:var(--mute);font-size:18px">${sess.mode==='exam'?(T().mode==='exam'?'Экзамен':'Тест'):esc(sess.label||'Учебный режим')}</div>
+  <div class="big">${n} / ${res.length}</div>
+  ${pass?`<div class="verdict ${pct>=pass?'ok':'bad'}">${pct>=pass?'Зачёт':'Незачёт'} · ${pct}%</div><div class="hint">Порог зачёта ${pass}%. Время ${fmt(spent)}.</div>`:`<div class="verdict">${pct}%</div>`}
+  <div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri" id="again">Ещё раз</button><button class="btn" id="home">На главную</button>${res.some(r=>!r.ok)?`<button class="btn red" id="errs">Прорешать ошибки</button>`:''}</div>
+ </div>
+ ${hist.length>1&&sess.mode==='exam'?`<p class="hint">Прошлые попытки: ${hist.slice(1,6).map(h=>`${h.d} — ${h.pct}%`).join(' · ')}</p>`:''}
+ <h3 style="font-size:24px;margin:24px 0 6px">Разбор</h3>
+ <div class="list">${res.map((r,k)=>`<button class="li" data-k="${k}"><span class="s ${r.ok?'ok':'bad'}">${r.ok?'✓':'✗'}</span><span>${k+1}. ${esc(r.q.text.slice(0,140))}${r.q.text.length>140?'…':''}</span></button>`).join('')}</div>`;
+ $('#again').onclick=()=>sess.mode==='exam'?start('exam',pickExam(t)):start('learn',shuffle(sess.allIds||sess.ids),sess.label);
+ $('#home').onclick=home;
+ $('#errs')&&($('#errs').onclick=()=>start('learn',res.filter(r=>!r.ok).map(r=>r.q.id),'Работа над ошибками'));
+ app.querySelectorAll('.li').forEach(b=>b.onclick=()=>review(sess,+b.dataset.k,res));
+ scrollTo(0,0);
+}
+function review(sess,k,res){
+ // показываем вопрос в режиме «проверено», с ответом пользователя
+ S={...sess,mode:'learn',i:k,checked:Object.fromEntries(res.map(r=>[r.q.id,r.ok])),limit:0};
+ render();
+ const nav=app.querySelector('.nav');
+ nav.innerHTML=`<button class="btn" id="rprev" ${k?'':'disabled'}>← Пред.</button><button class="btn pri" id="rback">К итогам</button><button class="btn" id="rnext" ${k<res.length-1?'':'disabled'}>След. →</button>`;
+ $('#rprev').onclick=()=>review(sess,k-1,res);$('#rnext').onclick=()=>review(sess,k+1,res);
+ $('#rback').onclick=()=>{S=sess;finish()};
+ app.querySelector('.dots').remove(); $('#quit').onclick=home; $('#end').remove();
+}
+
+window.addEventListener('hashchange',()=>{if(!location.hash&&S)home()});
+fetch(document.querySelector('meta[name=data]').content).then(r=>r.json()).then(d=>{DB=d;if(!DB.tests.some(t=>t.id===testId))testId=DB.tests[0].id;home()})
+ .catch(e=>{app.innerHTML=`<p>Не удалось загрузить вопросы: ${esc(e.message)}</p>`});
+}
+</script>
+</body>
+</html>

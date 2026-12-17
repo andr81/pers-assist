@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шпаргалка по правилам IPSC</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Шпаргалка для подготовки к тесту по правилам практической стрельбы IPSC (пистолет): шесть принципов, главное по каждой главе правил с номерами пунктов, числа, алгоритм подсчёта очков по картинке и ловушки в вариантах ответов.">
+<style>
+/* Same palette and type as the quiz (index.html): kraft header, ink text, judge red for accents. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f1e8,#16130f);--card:light-dark(#fff,#211d18);--ink:light-dark(#1d1a16,#efe7da);
+ --mute:light-dark(#6d6457,#a89d8c);--line:light-dark(#e3d9c8,#3a332a);--kraft:light-dark(#d8b98a,#5a4630);
+ --kraft-ink:light-dark(#2a2016,#f5e6cc);--red:light-dark(#c62828,#ff6b5e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"PT Sans Narrow","PT Sans",system-ui,sans-serif;line-height:1.15;text-wrap:balance}
+header{background:var(--kraft);color:var(--kraft-ink);padding:18px max(4vw,16px) 16px}
+header .in{max-width:760px;margin:auto;display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+header a{color:inherit;font-weight:700;text-decoration:none;border:2px solid currentColor;border-radius:12px;padding:8px 14px}
+header b{font-family:"PT Sans Narrow",sans-serif;font-size:22px}
+main{max-width:760px;margin:auto;padding:10px max(4vw,14px) 60px}
+main h1{font-size:clamp(28px,6vw,40px);margin:18px 0 8px}
+main h2{font-size:clamp(23px,4.4vw,29px);margin:34px 0 10px;padding-top:14px;border-top:2px solid var(--line)}
+main h3{font-size:21px;margin:22px 0 6px}
+main li{margin:0 0 6px}
+main ul,main ol{padding-left:1.3em}
+main b{font-weight:700}
+main a{color:var(--red)}
+code{font-size:.9em;background:var(--line);border-radius:5px;padding:1px 5px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.toc a{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;color:var(--ink);text-decoration:none;font-size:15px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Sans+Narrow:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><div class="in"><b>Шпаргалка по правилам IPSC</b><a href="index.html">← К тесту</a></div></header>
+<main id="doc">
+<!--CONTENT-->
+</main>
+<script>
+// Table of contents from the h2 headings, placed under the title.
+{
+ const hs=[...document.querySelectorAll('#doc h2')];
+ hs.forEach((h,i)=>h.id='s'+(i+1));
+ const ul=document.createElement('ul');ul.className='toc';
+ ul.innerHTML=hs.map(h=>`<li><a href="#${h.id}">${h.textContent}</a></li>`).join('');
+ document.querySelector('#doc h1')?.after(ul);
+}
+</script>
+</body>
+</html>

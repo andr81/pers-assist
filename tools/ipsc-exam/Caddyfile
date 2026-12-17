@@ -1,0 +1,7 @@
+:{$PORT:8080} {
+	root * /srv
+	encode gzip
+	header /img/* Cache-Control "public, max-age=604800"
+	header X-Robots-Tag "noindex, nofollow"
+	file_server
+}

@@ -1,0 +1,5 @@
+site/
+pages/
+.exam-path
+__pycache__/
+*.exe
